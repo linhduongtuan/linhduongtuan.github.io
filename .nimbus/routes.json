@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "base": "/",
+  "knownRoutes": [
+    "/",
+    "/404",
+    "/about",
+    "/blog",
+    "/cv",
+    "/publications",
+    "/research",
+    "/teaching"
+  ],
+  "opaqueNamespaces": []
+}

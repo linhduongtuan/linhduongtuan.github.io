@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import { config } from "virtual:nimbus/config";
+---
+
+<BaseLayout title={config.title} description={config.description}>
+  <div class="flex flex-col min-h-screen">
+    <Header />
+    <main class="flex-1 mx-auto max-w-3xl w-full px-6 py-16">
+
+      <!-- Hero -->
+      <div class="mb-12 flex flex-col sm:flex-row items-start gap-6">
+        <img
+          src="/Linh_2540.jpg"
+          alt="Linh T. Duong"
+          class="w-28 h-36 object-cover object-top rounded-lg shadow-sm flex-shrink-0"
+        />
+        <div class="flex-1">
+          <h1
+            class="text-foreground leading-tight"
+            style="font-size: var(--nb-h1-size); font-weight: var(--nb-h1-weight); letter-spacing: var(--nb-h1-tracking);"
+          >
+            Linh T. Duong
+          </h1>
+          <p class="mt-1 text-[1rem] font-medium" style="color: var(--nb-primary);">
+            Dr. rer. nat. &nbsp;·&nbsp; Lecturer, Hanoi University of Public Health
+          </p>
+          <p class="mt-3 text-[1.0625rem] text-muted-foreground leading-relaxed max-w-2xl">
+            Researcher in computational biology, medical imaging AI, and infectious disease microbiology.
+            Previously at the Department of Applied Physics, KTH Royal Institute of Technology, Stockholm.
+          </p>
+          <!-- Profile links -->
+          <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <a href="https://scholar.google.com/citations?user=aZKRy1oAAAAJ&hl=en&authuser=2" class="hover:text-foreground no-underline transition-colors" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://orcid.org/0000-0001-7411-1369" class="hover:text-foreground no-underline transition-colors" target="_blank" rel="noopener noreferrer">ORCID</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://www.researchgate.net/profile/Linh-Duong-Tuan" class="hover:text-foreground no-underline transition-colors" target="_blank" rel="noopener noreferrer">ResearchGate</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://www.webofscience.com/wos/author/record/CAH-0162-2022" class="hover:text-foreground no-underline transition-colors" target="_blank" rel="noopener noreferrer">Web of Science</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/linhduongtuan" class="hover:text-foreground no-underline transition-colors" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section cards -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <a href="/about" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">About</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Bio, interests &amp; contact</div>
+        </a>
+        <a href="/publications" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">Publications</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Journals, preprints &amp; conference papers</div>
+        </a>
+        <a href="/research" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">Research</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Medical AI, computational biology &amp; microbiology</div>
+        </a>
+        <a href="/teaching" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">Teaching</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Supervision, courses &amp; reviewing</div>
+        </a>
+        <a href="/cv" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">CV</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Full curriculum vitae</div>
+        </a>
+        <a href="/blog" class="block rounded-lg border border-border p-4 transition-colors hover:border-border-strong no-underline">
+          <div class="font-medium text-foreground">News</div>
+          <div class="mt-0.5 text-sm text-muted-foreground">Updates &amp; announcements</div>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</BaseLayout>
