@@ -19,7 +19,20 @@ const nimbusConfig = defineNimbusConfig({
       { label: "Publications", link: "/publications" },
       { label: "Research", link: "/research" },
       { label: "Teaching", link: "/teaching" },
+      { label: "People", link: "/people" },
       { label: "News", link: "/blog" },
+      {
+        label: "Tiếng Việt",
+        collapsed: true,
+        items: [
+          { label: "Giới thiệu", link: "/vi/about" },
+          { label: "Lý lịch KH", link: "/vi/cv" },
+          { label: "Nghiên cứu", link: "/vi/research" },
+          { label: "Giảng dạy", link: "/vi/teaching" },
+          { label: "Nhóm NC", link: "/vi/people" },
+          { label: "Tin tức", link: "/vi/blog" },
+        ],
+      },
     ],
   },
 });

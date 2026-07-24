@@ -7,9 +7,16 @@
     "/about",
     "/blog",
     "/cv",
+    "/people",
     "/publications",
     "/research",
-    "/teaching"
+    "/teaching",
+    "/vi/about",
+    "/vi/blog",
+    "/vi/cv",
+    "/vi/people",
+    "/vi/research",
+    "/vi/teaching"
   ],
   "opaqueNamespaces": []
 }

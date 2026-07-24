@@ -28,6 +28,16 @@ const { collection, showSidebar = true } = Astro.props;
 // Normalize trailing slash so isActive matches sidebar hrefs.
 const currentSlug = Astro.url.pathname.replace(/\/$/, "") || "/";
 const sections = await getSidebarSections(currentSlug, { collection });
+
+// Language toggle: compute EN and VI paths
+const isVi = currentSlug.startsWith("/vi");
+const noViEquivalent = currentSlug === "/publications";
+const enPath = isVi ? (currentSlug.replace(/^\/vi/, "") || "/") : currentSlug;
+const viPath = isVi
+  ? currentSlug
+  : noViEquivalent || currentSlug === "/"
+    ? "/vi/about"
+    : "/vi" + currentSlug;
 const showSections = sections.length >= 2;
 ---
 
@@ -89,6 +99,28 @@ const showSections = sections.length >= 2;
         </LinkButton>
       )}
       <ThemeToggle />
+      <div class="flex items-center text-xs font-medium border border-border rounded-md overflow-hidden">
+        <a
+          href={enPath}
+          aria-label="Switch to English"
+          class:list={[
+            "px-2 py-1 no-underline transition-colors leading-none",
+            !isVi
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          ]}
+        >EN</a>
+        <a
+          href={viPath}
+          aria-label="Switch to Vietnamese"
+          class:list={[
+            "px-2 py-1 no-underline transition-colors leading-none border-l border-border",
+            isVi
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          ]}
+        >VI</a>
+      </div>
     </div>
   </div>
 </header>
