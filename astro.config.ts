@@ -20,7 +20,16 @@ const nimbusConfig = defineNimbusConfig({
       { label: "Research", link: "/research" },
       { label: "Teaching", link: "/teaching" },
       { label: "People", link: "/people" },
-      { label: "News", link: "/blog" },
+      {
+        label: "News",
+        items: [
+          { label: "Overview", link: "/blog" },
+          { label: "B. pseudomallei biology", link: "/blog/burkholderia-pseudomallei" },
+          { label: "Melioidosis", link: "/blog/melioidosis" },
+          { label: "Biomedical signal processing", link: "/blog/signal-processing" },
+          { label: "AI in biomedical science", link: "/blog/ai-biomedical" },
+        ],
+      },
       {
         label: "Tiếng Việt",
         collapsed: true,

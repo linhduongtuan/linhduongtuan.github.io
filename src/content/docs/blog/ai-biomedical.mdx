@@ -1,0 +1,107 @@
+---
+title: "Artificial Intelligence and Deep Learning in Biomedical Science"
+description: "An academic overview of deep learning architectures and their applications in medical imaging, biosignal analysis, and computational biology — with reflections from my own research."
+sidebar:
+  label: "AI in biomedical science"
+---
+
+Artificial intelligence has transitioned from an academic curiosity to a central tool in biomedical research and clinical medicine. The convergence of large annotated datasets, advances in neural architecture design, and accessible hardware has enabled machines to match — and in specific, well-defined tasks, exceed — expert human performance on image classification, segmentation, and signal interpretation. This post outlines the architectures that power these advances, surveys their applications in the areas most relevant to my research, and reflects honestly on the challenges that remain before widespread clinical deployment.
+
+---
+
+## A brief taxonomy of deep learning architectures
+
+### Convolutional neural networks (CNNs)
+CNNs exploit spatial locality and weight sharing to learn hierarchical feature representations from images or time series. The early layers detect low-level features (edges, textures, rhythmic peaks); deeper layers compose these into semantically meaningful representations (lesion shape, arrhythmia morphology). Key milestones:
+
+- **AlexNet** (2012): demonstrated GPU-accelerated deep learning at scale on ImageNet.
+- **VGG, Inception, ResNet** (2014–2015): progressively deeper networks; ResNet's skip connections solved the vanishing-gradient problem for networks >50 layers.
+- **EfficientNet** (2019): compound scaling of width, depth, and resolution; highly parameter-efficient and the architecture I have used extensively for chest X-ray, mammography, and agricultural image classification tasks.
+- **MixNet** (2019): replaces uniform kernels with mixed-size depthwise convolutions; captures multi-scale spatial features in a single layer.
+
+### Vision Transformers (ViT)
+Transformers, originally designed for natural language processing, decompose an image into fixed-size patches and process them as a sequence with self-attention. Without inductive spatial bias, ViTs require large training sets or aggressive data augmentation, but once trained they generalise robustly across domains. **Hierarchical variants** (Swin Transformer, CvT) restrict attention to local windows, recovering some of the spatial inductive bias of CNNs while retaining the long-range modelling capability of attention.
+
+In medical imaging, ViT-based models have been applied to:
+- Whole-slide pathology (patch-level classification + slide-level aggregation via attention-based MIL).
+- Fundus photograph grading for diabetic retinopathy.
+- Multi-modal fusion (combining imaging with clinical metadata as separate tokens).
+
+### Graph neural networks (GNNs)
+GNNs operate on non-Euclidean structured data. In biomedical contexts:
+- **ECG/EEG:** Electrodes or leads are graph nodes; edges encode spatial proximity or functional connectivity.
+- **Protein structure prediction / drug discovery:** Atoms and residues as nodes, bonds and interaction distances as edges.
+- **Population graph models:** Patients as nodes, clinical similarity as edges — enabling semi-supervised classification from limited labels.
+
+GNNs learn by aggregating and transforming messages from neighbouring nodes across layers (message passing). Variants include Graph Convolutional Networks (GCN), Graph Attention Networks (GAT — which weight neighbours by learned attention coefficients), and GraphSAGE (inductive learning by neighbourhood sampling).
+
+My research has used GNNs to combine edge-detection features from ECG and mammographic images with spatial relationship information, achieving competitive arrhythmia classification and BI-RADS scoring on heterogeneous clinical data.
+
+---
+
+## Applications in medical imaging
+
+### Chest X-ray analysis
+Chest radiography is the most common radiological examination worldwide. Deep learning models have been developed for:
+- **COVID-19 / pneumonia detection:** EfficientNet, DenseNet, and ResNet variants trained on public (CheXpert, NIH ChestX-ray14) and institutional datasets. My group published results on combined COVID-19, bacterial-pneumonia, and viral-pneumonia classification from chest X-ray, achieving >94 % accuracy on held-out test sets.
+- **Tuberculosis screening:** Transfer-learning-based classifiers are being evaluated as screening tools to triage patients in high-burden settings where radiologist access is limited.
+- **Multi-label classification:** A single chest X-ray may contain multiple findings (cardiomegaly, pleural effusion, atelectasis). Multi-label binary cross-entropy training, label smoothing, and class-balanced sampling are standard mitigations for the severe class imbalance in such datasets.
+
+### Mammography and BI-RADS scoring
+The Breast Imaging-Reporting and Data System (BI-RADS) standardises mammographic assessment into categories (1–6) based on lesion morphology, calcification pattern, and overall impression. Automating BI-RADS assignment reduces inter-reader variability and can extend screening access in under-resourced settings.
+
+My work on Vietnamese patient mammography combined **edge-detection preprocessing** with GNN-based classification, addressing the challenge that breast tissue density distributions differ systematically between Asian and Western populations — a domain-shift issue that affects the performance of models trained on predominantly Western datasets (DDSM, VinDr-Mammo provides a Vietnamese resource).
+
+### Breast ultrasound
+Automated classification of breast ultrasound images into benign/malignant categories or BI-RADS categories requires models robust to scanner-dependent speckle patterns, transducer frequency variation, and tissue compression artefacts. I addressed this with a **multi-source domain adaptation** framework, training on data from multiple ultrasound systems and using domain adversarial training to learn system-invariant features.
+
+---
+
+## Applications in biosignal analysis
+
+### ECG arrhythmia classification
+Large annotated ECG datasets (PhysioNet 2017/2020, PTB-XL, Chapman) have enabled training of models that classify dozens of arrhythmia types from 12-lead recordings. Key challenges:
+- **Class imbalance:** Rare but life-threatening arrhythmias (ventricular fibrillation, third-degree AV block) are underrepresented even in large databases.
+- **Patient-independent generalisation:** Models trained on one cohort's recordings must generalise to the morphological variability introduced by different patient populations and recording conditions.
+- **Lead availability:** Clinical deployment often requires the model to perform acceptably when only a subset of the 12 leads is available (e.g., wearable single-lead devices).
+
+### EEG seizure detection
+Automated seizure detection in long-term EEG monitoring reduces nursing workload and supports timely clinical intervention. GNN-based models learn spatiotemporal seizure propagation patterns across the electrode network, outperforming channel-wise 1-D CNN baselines on multi-centre evaluation datasets.
+
+---
+
+## Transfer learning and data efficiency
+
+A defining challenge in medical AI is the **cost of labelling**: expert annotation of CT slices, ECG strips, or histology patches requires hours of clinician time per case. Transfer learning addresses this by initialising model weights from networks pre-trained on large natural-image datasets (ImageNet, JFT-3B) before fine-tuning on the target medical dataset. Key findings:
+
+- ImageNet-pretrained EfficientNet features transfer effectively to medical imaging tasks even though the visual domains differ substantially, because low-level feature detectors (edge detectors, Gabor-like filters) are reusable.
+- **Domain-specific pre-training** (e.g., initialising from a chest-X-ray pre-trained model rather than ImageNet) provides further gains when the target task is closely related.
+- **Self-supervised pre-training** methods (SimCLR, MoCo, DINO) learn representations from unlabelled medical images via contrastive or self-distillation objectives, achieving strong performance with as few as 10 % of labelled examples.
+
+---
+
+## Challenges and responsible deployment
+
+### Interpretability
+End-to-end deep networks are black boxes. For clinical acceptance, it is necessary to attribute decisions to input features. **Gradient-weighted Class Activation Mapping (Grad-CAM)** highlights image regions driving a classification decision; for ECG/EEG, **SHAP values** and **integrated gradients** identify which signal segments and frequency bands contributed most. Interpretability is not merely regulatory overhead — it catches model failures due to spurious correlations (e.g., a model that learned to predict diagnosis from scanner manufacturer artefacts rather than anatomy).
+
+### Fairness and dataset bias
+Medical AI models have been shown to perform worse on demographic subgroups underrepresented in training data. For Vietnam, this has a practical implication: models predominantly trained on Western clinical data (MIMIC-IV, UK Biobank) may not perform equitably on Vietnamese patients without appropriate validation and, where needed, domain adaptation or local re-training. Building diverse, locally curated datasets — such as VinDr-CXR and VinDr-Mammo — is therefore a public-health priority, not merely a research exercise.
+
+### Regulatory and clinical integration
+Medical devices that incorporate AI in their diagnostic function are subject to regulation (FDA 510(k)/De Novo in the US; CE marking in the EU; MOPH guidance in Vietnam). Approval requires evidence of clinical-trial-level performance data, an auditable software lifecycle, and — for adaptive systems that update from post-deployment data — frameworks for monitoring performance drift.
+
+### Sycophantic failures
+AI systems trained on majority-class labels may silently perform well on aggregate metrics while failing systematically on rare but high-stakes diagnoses. Calibration assessment, subgroup disaggregation, and prospective clinical evaluation are necessary (though not always sufficient) safeguards.
+
+---
+
+## Outlook
+
+The convergence of **foundation models** (large pre-trained models adaptable to many tasks with few task-specific examples), **multimodal learning** (integrating imaging, genomics, clinical text, and structured EHR data), and **federated learning** (collaborative model training without sharing raw patient data across institutions) is reshaping the landscape of medical AI. For researchers in lower-to-middle-income countries, federated architectures offer a path to participate in large-scale model development without centralising sensitive patient data — a development that could democratise the benefits of AI-assisted medicine beyond high-resource settings.
+
+The fundamental lesson from a decade of biomedical deep learning is that the hardest problems are not architectural — they are data, calibration, and governance problems. A model is only as good as the labels it learns from and the population it is validated on.
+
+---
+
+*Related: [Signal Processing in Biomedical Science](/blog/signal-processing)*

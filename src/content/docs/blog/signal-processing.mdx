@@ -1,0 +1,97 @@
+---
+title: "Signal Processing in Biomedical Science: ECG, EEG, and Ultrasound"
+description: "An overview of classical and modern signal-processing methods applied to biomedical signals — ECG, EEG, and ultrasound — and their integration with deep learning."
+sidebar:
+  label: "Biomedical signal processing"
+---
+
+Biomedical signals are the physiological language of the body, encoding health and disease in patterns of electrical activity, acoustic pressure, and mechanical motion. Extracting clinically meaningful information from these signals — rapidly, reliably, and at scale — is both a long-standing engineering challenge and an increasingly vibrant intersection of signal processing and artificial intelligence. This post surveys the methods and open problems in three modalities central to my research: the electrocardiogram (ECG), the electroencephalogram (EEG), and ultrasound imaging.
+
+---
+
+## The electrocardiogram (ECG)
+
+The ECG records the sum electrical activity of the heart from skin-surface electrodes. A standard 12-lead recording samples this activity from twelve spatial perspectives and produces a signal dominated by the P wave (atrial depolarisation), QRS complex (ventricular depolarisation), and T wave (ventricular repolarisation).
+
+### Classical signal processing
+**Baseline wander removal:** Low-frequency drift from respiration or electrode motion is removed by high-pass filtering (typically 0.5 Hz cutoff) or by locally-weighted polynomial fitting.
+
+**Power-line interference suppression:** 50 / 60 Hz narrowband notch filters or adaptive filters based on the LMS algorithm are standard approaches.
+
+**QRS detection:** The Pan-Tompkins algorithm (1985) — a bandpass filter, differentiation, squaring, and moving-window integration pipeline — remains widely used. More recent detectors exploit wavelet decomposition at scales corresponding to the QRS duration (~0.06–0.10 s) to achieve robust detection across morphologies.
+
+**Heart-rate variability (HRV) analysis:** R-R interval time series encode autonomic nervous system tone. Frequency-domain features (LF/HF ratio at 0.04–0.15 Hz / 0.15–0.40 Hz), time-domain features (SDNN, RMSSD), and nonlinear metrics (sample entropy, DFA exponent) are used to quantify cardiac autonomic regulation in conditions from heart failure to diabetic neuropathy.
+
+### Deep learning integration
+Convolutional neural networks applied directly to raw ECG waveforms — bypassing hand-crafted feature engineering — now match or exceed cardiologist performance on arrhythmia classification tasks. Key architectural developments:
+
+- **1-D CNNs:** Directly process the temporal waveform; residual connections (ResNet-ECG) provide sufficient depth without gradient vanishing.
+- **Transformer / attention models:** Self-attention heads capture long-range temporal dependencies in the multi-lead signal; multi-lead ViT variants outperform single-lead models on rare arrhythmia classes.
+- **Graph neural networks (GNNs):** Represent ECG leads as graph nodes with edges derived from cross-correlation or physiological adjacency matrices, enabling the network to reason about spatial relationships among leads.
+
+My work in this area has focused on combining **edge-detection-derived features** with GNN architectures for arrhythmia classification, exploiting the observation that morphological edges in the ECG (QRS onset/offset, T-wave boundaries) are highly discriminative for many arrhythmia subtypes.
+
+---
+
+## The electroencephalogram (EEG)
+
+The EEG records the summed post-synaptic potentials of cortical pyramidal neurons at the scalp. Its millimetre spatial resolution is poor relative to fMRI, but its millisecond temporal resolution is uniquely suited to capturing the fast dynamics of neural computation.
+
+### Signal characteristics and noise sources
+EEG amplitudes are small (10–100 µV at scalp), operating in frequency bands defined by physiological rhythms:
+
+| Band | Frequency | Physiological correlate |
+|---|---|---|
+| Delta (δ) | 0.5–4 Hz | Deep sleep, encephalopathy |
+| Theta (θ) | 4–8 Hz | Drowsiness, memory encoding |
+| Alpha (α) | 8–13 Hz | Relaxed wakefulness, visual cortex |
+| Beta (β) | 13–30 Hz | Active cognition, motor preparation |
+| Gamma (γ) | 30–100 Hz | Local cortical binding, attention |
+
+Artefacts include **ocular artefacts** (blinks and saccades, which generate 10–100× larger signals than neural activity), **muscle artefacts** (EMG contamination above 20 Hz), **cardiac artefacts** (ECG bleed-through), and **motion artefacts** from electrode lead movement.
+
+### Artefact removal
+**Independent component analysis (ICA)** decomposes the multi-channel EEG into statistically independent source signals; components corresponding to eye movements and cardiac activity have characteristic topographies and can be identified and removed.
+
+**Empirical mode decomposition (EMD)** and its noise-assisted variant (EEMD) separate the EEG into intrinsic mode functions without assuming signal stationarity — an important advantage over Fourier methods for non-stationary biomedical signals.
+
+### Seizure detection
+Epileptic seizures produce stereotyped EEG signatures: rhythmic spike-wave complexes at 3 Hz (absence seizures), high-amplitude rhythmic activity with postictal suppression (generalised tonic-clonic seizures), and focal onset patterns with distinct frequency evolution (focal to bilateral tonic-clonic seizures). Automated seizure detectors must distinguish these patterns from artefacts and normal physiological variants with high sensitivity (to avoid missed seizures in ICU monitoring) and specificity (to avoid alarm fatigue).
+
+**GNN-based approaches** represent EEG electrodes as graph nodes and learn spatiotemporal patterns of seizure propagation, capturing the evolving network dynamics that 1-D CNN classifiers operating on individual channels cannot express. Ongoing work in my group applies GNN-based seizure detection to patient data from Vietnamese clinical centres *(manuscript in preparation)*.
+
+---
+
+## Ultrasound imaging
+
+Ultrasound exploits acoustic impedance mismatches between tissue boundaries to reconstruct internal anatomy from pulse-echo measurements. Its real-time capability, absence of ionising radiation, and low cost relative to MRI or CT make it the modality of choice in many clinical settings — particularly in resource-limited healthcare systems where CT and MRI are not universally accessible.
+
+### Signal processing foundations
+**Beamforming:** Delay-and-sum (DAS) beamforming combines signals from array transducer elements to focus the receive aperture on specific spatial locations. More sophisticated approaches (DMAS, coherence-based beamformers) suppress grating lobes and improve spatial resolution at the cost of computation.
+
+**Speckle:** The coherent interference of backscattered echoes from unresolved scatterers produces a multiplicative granular noise (speckle) that degrades image quality and complicates segmentation. Classical speckle reduction filters (Lee filter, Frost filter, anisotropic diffusion) smooth speckle while attempting to preserve edges.
+
+**B-mode reconstruction:** Log-compression of the envelope-detected RF signal maps the dynamic range (~60 dB) to a grey-scale display; the choice of compression curve significantly affects the apparent texture and therefore the difficulty of downstream machine-learning tasks.
+
+### Deep learning for ultrasound
+- **Super-resolution beamforming:** CNNs trained on matched low/high-quality pairs learn to restore spatial resolution from undersampled or plane-wave acquisitions, enabling faster imaging without sacrificing image quality.
+- **Speckle reduction via denoising networks:** DnCNN and U-Net variants trained on simulated or paired clinical data outperform classical filters while preserving clinically relevant echogenicity patterns.
+- **Segmentation:** U-Net and its transformer-based descendants (TransUNet, Swin-UNETR) have been widely adopted for breast lesion segmentation, cardiac chamber delineation, and fetal biometry.
+- **Domain generalisation:** A persistent challenge in ultrasound AI is the large inter-scanner variability (different transducer frequencies, imaging protocols, manufacturer processing pipelines). Models trained on data from one institution often degrade substantially when deployed on scanners from a different vendor — a problem I have addressed using multi-source domain adaptation strategies in my breast-ultrasound work.
+
+---
+
+## Unified themes
+
+Across ECG, EEG, and ultrasound, several overarching challenges recur:
+
+1. **Non-stationarity:** Biomedical signals are rarely stationary; adaptive and time-frequency methods (short-time Fourier transform, continuous wavelet transform, Hilbert-Huang transform) are often required.
+2. **High label cost:** Annotating clinical data requires expert time; self-supervised pre-training, semi-supervised learning, and active learning are increasingly important to extract value from large unlabelled archives.
+3. **Domain shift:** Inter-patient, inter-site, and inter-device variability means models trained in one context may not generalise without adaptation.
+4. **Interpretability:** Regulatory and clinical acceptance of AI-derived decisions requires attribution methods (Grad-CAM, SHAP, attention visualisation) that map model predictions back to physiologically meaningful signal features.
+
+Signal processing provides the rigorous mathematical foundation upon which machine-learning methods are built; the most robust clinical AI systems are those that couple both, rather than treating deep learning as a replacement for domain knowledge.
+
+---
+
+*Related: [AI and Deep Learning in Biomedical Science](/blog/ai-biomedical)*
